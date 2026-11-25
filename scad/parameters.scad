@@ -15,11 +15,13 @@ teardrop_overhang_angle = 45;
 
 /* Switch Parameters */
 // Switch type
-switch_type = "mx";  // [mx, choc]
+switch_type = "mx";  // [mx, choc, chocv2]
 // Switch orientation (based on LED location)
 switch_orientation = "south";  // [north, south]
 // Whether or not to print the side holes (for the extra two pins of a 5-pin switch).
 five_pin_switch = true;
+// Whether or not to print the corner hole (for the stabilizer pin of a 4-pin Choc V2 switch)
+chocv2_stabilizer_pin = true;
 // Whether to use experimental diode leg contact
 use_folded_contact = false;
 // Angle the wire crosses the top switch pin
@@ -160,36 +162,37 @@ h_unit = unit;
 // Vertical unit size (17mm for choc keycaps)
 v_unit = unit;
 // Spacing of grid for MX pins
+// TODO: a way to use mx spacing for choc & chocv2
 mx_schematic_unit =
     switch_type == "mx" ? 1.27
-    : switch_type == "choc" ? 1
+    : switch_type == "choc" || switch_type == "chocv2" ? 1
     : undef;
 // Size of socket body
 assert(
-    switch_type == "mx" || switch_type == "choc",
+    switch_type == "mx" || switch_type == "choc" || switch_type == "chocv2",
     "switch_type is invalid"
 );
 
 socket_size =
     switch_type == "mx" ? 14
-    : switch_type == "choc" ? 15
+    : switch_type == "choc" || switch_type == "chocv2" ? 15
     : undef;
 // Depth of the socket holes
 socket_depth = 3.5;
 // Thickness of the plate
 plate_thickness =
     switch_type == "mx" ? 1.5
-    : switch_type == "choc" ? 1.3
+    : switch_type == "choc" || switch_type == "chocv2" ? 1.3
     : undef;
 // Size of the plate cutout
 plate_cutout_size =
     switch_type == "mx" ? 14
-    : switch_type == "choc" ? 13.8
+    : switch_type == "choc" || switch_type == "chocv2" ? 13.8
     : undef;
 // Spacing between the top of the PCB and top of the plate
 pcb_plate_spacing =
     switch_type == "mx" ? 5
-    : switch_type == "choc" ? 2.2
+    : switch_type == "choc" || switch_type == "chocv2" ? 2.2
     : undef;
 
 // Align mcu to a unit

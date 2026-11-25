@@ -28,6 +28,8 @@ module switch_socket_cutout(borders=[1,1,1,1], rotate_column=false, trim=undef) 
         mx_socket_cutout(borders, rotate_column);
     } else if (switch_type == "choc"){
         choc_socket_cutout(borders, rotate_column);
+    } else if (switch_type == "chocv2") {
+        chocv2_socket_cutout(borders, rotate_column);
     } else {
         assert(false, "switch_type is invalid");
     }
@@ -40,7 +42,7 @@ module mx_socket_cutout(borders=[1,1,1,1], rotate_column=false){
     switch_socket_cutout_logic(
             top_pin_xy = [2*mx_schematic_unit,4*mx_schematic_unit],
             bottom_pin_xy = [-3*mx_schematic_unit,2*mx_schematic_unit],
-            side_pin_x = 4*mx_schematic_unit,
+            side_pin_x = five_pin_switch ? 4*mx_schematic_unit : 0,
             diode_cutout_xy = [3*mx_schematic_unit,-4*mx_schematic_unit],
             col_channel_xy = [3*mx_schematic_unit,-4*mx_schematic_unit],
             row_channel_y = 4*mx_schematic_unit,
@@ -54,11 +56,25 @@ module choc_socket_cutout(borders=[1,1,1,1], rotate_column=false) {
     switch_socket_cutout_logic(
             top_pin_xy = [0,5.9],
             bottom_pin_xy = [5,3.8],
-            side_pin_x = 5.5,
+            side_pin_x = five_pin_switch ? 5.5 : 0,
             diode_cutout_xy = [-3.125, -3.8],
             col_channel_xy = [-3.125,-3.8],
             row_channel_y = 5.9,
             central_pin_r = 1.75,
+            borders=borders,
+            rotate_column=rotate_column
+            );
+}
+
+module chocv2_socket_cutout(borders=[1,1,1,1], rotate_column=false) {
+    switch_socket_cutout_logic(
+            top_pin_xy = [0,5.9],
+            bottom_pin_xy = [5,3.8],
+            side_pin_x = 0,
+            diode_cutout_xy = [2, -5],
+            col_channel_xy = [2,-3.8],
+            row_channel_y = 5.9,
+            central_pin_r = 2.5,
             borders=borders,
             rotate_column=rotate_column
             );
@@ -91,11 +107,21 @@ module switch_socket_cutout_logic(
                     cylinder(h=pcb_thickness+1,r=central_pin_r);
 
                 // Side pins
-                if (five_pin_switch){
+                if (side_pin_x > 0){
                     for (x = [-side_pin_x, side_pin_x]) {
                         translate([x,0,pcb_thickness/2-socket_depth])
                             cylinder(h=pcb_thickness+1,r=1.05);
                     }
+                }
+                
+                // Choc v2 corner pin
+                if (switch_type == "chocv2" && chocv2_stabilizer_pin) {
+                    translate([-5.15, -5, pcb_thickness/2-socket_depth/2])
+                    cube([1,1.5,pcb_thickness],center=true);
+                    translate([-5.15-.5, -5, pcb_thickness/2-socket_depth])
+                    cylinder(h=pcb_thickness+1,r=0.75);
+                    translate([-5.15+.5, -5, pcb_thickness/2-socket_depth])
+                    cylinder(h=pcb_thickness+1,r=0.75);
                 }
 
                 // Bottom switch pin
@@ -120,6 +146,13 @@ module switch_socket_cutout_logic(
                     translate([.75,3.8,pcb_thickness/2])
                         cube([8.5,1,2],center=true);
                     translate([-3.125,1.8,pcb_thickness/2])
+                        cube([2,5,3.5],center=true);
+                } else if (switch_type == "chocv2") {
+                    translate([5,1.5,pcb_thickness/2])
+                        cube([1,4,2],center=true);
+                    translate([3,-5,pcb_thickness/2])
+                        cube([2,1,2],center=true);
+                    translate([5,-3,pcb_thickness/2])
                         cube([2,5,3.5],center=true);
                 } else if (switch_type == "mx") {
                     translate([-3*mx_schematic_unit,-1*mx_schematic_unit-.25,pcb_thickness/2])
