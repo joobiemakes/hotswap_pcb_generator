@@ -22,6 +22,8 @@ switch_orientation = "south";  // [north, south]
 five_pin_switch = true;
 // Whether or not to print the corner hole (for the stabilizer pin of a 4-pin Choc V2 switch)
 chocv2_stabilizer_pin = true;
+// Whether to use MX spacing even on choc switches
+force_mx_spacing = false;
 // Whether to use experimental diode leg contact
 use_folded_contact = false;
 // Angle the wire crosses the top switch pin
@@ -162,9 +164,8 @@ h_unit = unit;
 // Vertical unit size (17mm for choc keycaps)
 v_unit = unit;
 // Spacing of grid for MX pins
-// TODO: a way to use mx spacing for choc & chocv2
 mx_schematic_unit =
-    switch_type == "mx" ? 1.27
+    switch_type == "mx" || force_mx_spacing ? 1.27
     : switch_type == "choc" || switch_type == "chocv2" ? 1
     : undef;
 // Size of socket body
